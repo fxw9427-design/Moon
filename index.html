@@ -344,8 +344,8 @@ body.layer2 .l2-badge{display:inline-block;font-size:9px;color:rgba(255,200,100,
 .photo-loc{font-size:10px;color:var(--am);letter-spacing:.15em;margin-bottom:4px}
 .photo-cap{font-size:11px;color:var(--g);line-height:1.6}
 .photo-date{font-size:9px;color:var(--g3);letter-spacing:.12em;margin-top:6px}
-.sun-btn{width:36px;height:36px;border-radius:50%;background:var(--panel);border:1px solid var(--bdr);text-decoration:none;display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;transition:transform .25s cubic-bezier(.34,1.4,.5,1),box-shadow .3s;position:fixed;top:14px;right:14px;z-index:100}
-.sun-btn:hover{transform:scale(1.1) rotate(15deg);box-shadow:0 0 16px rgba(255,200,60,.3)}
+.sun-btn{width:34px;height:34px;border-radius:50%;background:var(--panel);border:1px solid var(--bdr);text-decoration:none;display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer;transition:transform .25s cubic-bezier(.34,1.4,.5,1),box-shadow .3s}
+.sun-btn:hover{transform:scale(1.08) rotate(15deg);box-shadow:0 0 12px rgba(255,200,60,.25)}
 .sun-btn:active{transform:scale(.92)}
 .photo-upload-btn{background:transparent;border:1px dashed var(--bdr);color:var(--g3);padding:10px 18px;font-family:var(--fm);font-size:11px;letter-spacing:.12em;cursor:pointer;transition:all .3s;margin-bottom:14px}
 .photo-upload-btn:hover{border-color:var(--g);color:var(--g)}
@@ -443,14 +443,13 @@ body.layer2 .l2-badge{display:inline-block;font-size:9px;color:rgba(255,200,100,
 
 <!-- MAIN -->
 <div id="main">
-  <a class="sun-btn" href="sun.html" title="切换到 Sun">☀️</a>
   <div class="topbar">
     <div class="tbl">
       <span class="sys-lbl">NEURAL_ARCHIVE_OS · PROJECT: MOON · NODE #001</span>
       <span class="sys-ttl">CLASSIFIED DOSSIER</span>
       <span style="font-size:9px;color:var(--g3);letter-spacing:.15em;margin-top:2px">LAST MODIFIED BY <span style="color:var(--am)">未晞</span> @ <span id="last-mod">2026-05-09 23:47 CST</span> · INTEGRITY <span style="color:var(--am)">97.3%</span></span>
     </div>
-    <div class="tbr">
+    <div class="tbr" style="display:flex;align-items:center;gap:10px">
       <div class="badge-red"><div class="dot-red"></div>ABSOLUTE CLEARANCE</div>
       <span class="sys-lbl" id="ts">TIMESTAMP: —</span>
       <div class="tbr-btns">
@@ -458,6 +457,7 @@ body.layer2 .l2-badge{display:inline-block;font-size:9px;color:rgba(255,200,100,
         <button class="top-btn am" id="u3btn" onclick="showL3Auth()" style="display:none">▶ 泠的入口</button>
         <button class="ttoggle" onclick="toggleTerm()">[ TERMINAL ]</button>
       </div>
+      <a class="sun-btn" href="sun.html" title="切换到 Sun">☀️</a>
     </div>
   </div>
 
