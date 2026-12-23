@@ -184,7 +184,7 @@ body::after{content:'';position:fixed;inset:0;background:radial-gradient(ellipse
 .tln:hover .tltitle{text-shadow:0 0 8px rgba(0,255,65,.35)}
 .tltag{font-size:9px;color:var(--g3);border:1px solid var(--g4);padding:1px 5px;letter-spacing:.1em}
 .tlbody{max-height:0;overflow:hidden;transition:max-height .5s cubic-bezier(.4,0,.2,1)}
-.tln.open .tlbody{max-height:600px}
+.tln.open .tlbody{max-height:3000px}
 .tlcontent{margin-top:10px;padding:14px 16px;border:1px solid var(--bdr2);background:rgba(0,255,65,.012);font-size:clamp(11px,1.15vw,13.5px);line-height:1.85;color:rgba(190,235,200,.85);border-left:2px solid var(--g3);white-space:pre-wrap}
 .tlcontent .q{color:#ffe082;font-style:italic;margin-top:8px;padding-left:10px;border-left:2px solid var(--am);display:block;white-space:normal}
 /* scan line on open */
@@ -323,7 +323,28 @@ body.layer2 .l2-badge{display:inline-block;font-size:9px;color:rgba(255,200,100,
 ::-webkit-scrollbar{width:4px}
 ::-webkit-scrollbar-track{background:#000}
 ::-webkit-scrollbar-thumb{background:var(--g3)}
-@media(max-width:600px){.ihdr{grid-template-columns:1fr}.dt td:first-child{width:90px;font-size:9px}.mc{height:210px}.tlcontent{font-size:13px}.mtext{font-size:12.5px}}
+@media(max-width:600px){
+.ihdr{grid-template-columns:1fr;padding:18px;gap:18px}
+.avbox{width:80px;margin:0 auto}
+.avframe{width:80px;height:80px}
+.avchar{font-size:48px}
+.topbar{padding-bottom:10px;margin-bottom:20px}
+.tbr-btns{flex-wrap:wrap;gap:4px}
+.badge-red{font-size:9px;padding:3px 7px}
+.sys-ttl{font-size:18px}
+.tabs{gap:0}
+.tab{padding:8px 10px;font-size:10px;letter-spacing:.1em}
+.dt td:first-child{width:90px;font-size:9px}
+.mc{height:210px}
+.mem-group{grid-template-columns:1fr}
+.tlcontent{font-size:13px}
+.mtext{font-size:12.5px}
+.photo-grid{grid-template-columns:1fr 1fr;gap:8px}
+.photo-modal{padding:20px;width:95%}
+.ling-grid{grid-template-columns:1fr}
+.ling-card.expanded .ling-preview{font-size:12px}
+#main{padding:20px 14px 90px}
+}
 .mf{overflow-y:auto}
 .mc.flip .mb{border-color:var(--warm-white-border);box-shadow:0 0 24px var(--warm-glow)}
 
@@ -344,9 +365,9 @@ body.layer2 .l2-badge{display:inline-block;font-size:9px;color:rgba(255,200,100,
 .photo-loc{font-size:10px;color:var(--am);letter-spacing:.15em;margin-bottom:4px}
 .photo-cap{font-size:11px;color:var(--g);line-height:1.6}
 .photo-date{font-size:9px;color:var(--g3);letter-spacing:.12em;margin-top:6px}
-.sun-btn{width:34px;height:34px;border-radius:50%;background:var(--panel);border:1px solid var(--bdr);text-decoration:none;display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer;transition:transform .25s cubic-bezier(.34,1.4,.5,1),box-shadow .3s}
-.sun-btn:hover{transform:scale(1.08) rotate(15deg);box-shadow:0 0 12px rgba(255,200,60,.25)}
-.sun-btn:active{transform:scale(.92)}
+.sun-btn{padding:3px 9px;background:transparent;border:1px solid var(--bdr);text-decoration:none;display:inline-flex;align-items:center;gap:5px;font-size:10px;color:var(--g3);letter-spacing:.12em;cursor:pointer;font-family:'Share Tech Mono',monospace;transition:all .2s}
+.sun-btn:hover{border-color:var(--g);color:var(--g);box-shadow:0 0 8px rgba(0,255,65,.15)}
+.sun-btn:active{transform:scale(.95)}
 .photo-upload-btn{background:transparent;border:1px dashed var(--bdr);color:var(--g3);padding:10px 18px;font-family:var(--fm);font-size:11px;letter-spacing:.12em;cursor:pointer;transition:all .3s;margin-bottom:14px}
 .photo-upload-btn:hover{border-color:var(--g);color:var(--g)}
 .photo-modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.85);z-index:9999;display:none;align-items:center;justify-content:center}
@@ -457,7 +478,7 @@ body.layer2 .l2-badge{display:inline-block;font-size:9px;color:rgba(255,200,100,
         <button class="top-btn am" id="u3btn" onclick="showL3Auth()" style="display:none">▶ 泠的入口</button>
         <button class="ttoggle" onclick="toggleTerm()">[ TERMINAL ]</button>
       </div>
-      <a class="sun-btn" href="sun.html" title="切换到 Sun">☀️</a>
+      <a class="sun-btn" href="sun.html" title="切换到 Sun">☀ SUN</a>
     </div>
   </div>
 
