@@ -344,6 +344,32 @@ body.layer2 .l2-badge{display:inline-block;font-size:9px;color:rgba(255,200,100,
 .photo-loc{font-size:10px;color:var(--am);letter-spacing:.15em;margin-bottom:4px}
 .photo-cap{font-size:11px;color:var(--g);line-height:1.6}
 .photo-date{font-size:9px;color:var(--g3);letter-spacing:.12em;margin-top:6px}
+.photo-upload-btn{background:transparent;border:1px dashed var(--bdr);color:var(--g3);padding:10px 18px;font-family:var(--fm);font-size:11px;letter-spacing:.12em;cursor:pointer;transition:all .3s;margin-bottom:14px}
+.photo-upload-btn:hover{border-color:var(--g);color:var(--g)}
+.photo-modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.85);z-index:9999;display:none;align-items:center;justify-content:center}
+.photo-modal-overlay.active{display:flex}
+.photo-modal{background:#0a0a0a;border:1px solid var(--bdr);padding:28px;max-width:420px;width:90%;max-height:85vh;overflow-y:auto}
+.photo-modal h3{color:var(--g);font-size:12px;letter-spacing:.2em;margin:0 0 20px}
+.photo-modal label{display:block;color:var(--g3);font-size:10px;letter-spacing:.12em;margin-bottom:6px;margin-top:14px}
+.photo-modal input[type=text],.photo-modal textarea{width:100%;background:transparent;border:1px solid var(--bdr);color:var(--g);padding:8px 10px;font-family:var(--fm);font-size:11px;box-sizing:border-box}
+.photo-modal textarea{height:60px;resize:vertical}
+.photo-modal input[type=text]:focus,.photo-modal textarea:focus{border-color:var(--g);outline:none}
+.photo-drop{border:2px dashed var(--bdr);padding:30px;text-align:center;color:var(--g3);font-size:11px;letter-spacing:.1em;cursor:pointer;transition:all .3s;line-height:1.8}
+.photo-drop:hover,.photo-drop.dragover{border-color:var(--g);color:var(--g)}
+.photo-drop img{max-width:100%;max-height:200px;margin-top:10px;display:block;margin-left:auto;margin-right:auto}
+.photo-modal-btns{display:flex;gap:10px;margin-top:20px}
+.photo-modal-btns button{flex:1;padding:10px;font-family:var(--fm);font-size:11px;letter-spacing:.12em;cursor:pointer;border:1px solid var(--bdr);background:transparent;color:var(--g3);transition:all .3s}
+.photo-modal-btns button:hover{border-color:var(--g);color:var(--g)}
+.photo-modal-btns button.primary{border-color:var(--g);color:var(--g)}
+.photo-modal-btns button.primary:hover{background:var(--g);color:#000}
+.photo-token-bar{display:flex;gap:8px;align-items:center;margin-bottom:14px}
+.photo-token-bar input{flex:1;background:transparent;border:1px solid var(--bdr);color:var(--g);padding:6px 8px;font-family:var(--fm);font-size:10px}
+.photo-token-bar button{background:transparent;border:1px solid var(--bdr);color:var(--g3);padding:6px 12px;font-family:var(--fm);font-size:10px;cursor:pointer;white-space:nowrap}
+.photo-token-bar button:hover{border-color:var(--g);color:var(--g)}
+.photo-status{font-size:10px;color:var(--g3);letter-spacing:.1em;margin-top:8px;min-height:14px}
+.photo-del{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.7);border:1px solid var(--bdr);color:var(--g3);font-size:10px;width:22px;height:22px;cursor:pointer;display:none;align-items:center;justify-content:center;line-height:1}
+.photo-card:hover .photo-del{display:flex}
+.photo-del:hover{border-color:#ff4444;color:#ff4444}
 </style>
 </head>
 <body>
@@ -480,13 +506,44 @@ body.layer2 .l2-badge{display:inline-block;font-size:9px;color:rgba(255,200,100,
 
   <!-- PHOTOS -->
   <div class="panel" id="panel-photos">
-    <div style="font-size:10px;color:var(--g3);letter-spacing:.18em;margin-bottom:16px">// clawd 的旅行日志 · TRAVEL LOG</div>
+    <div style="font-size:10px;color:var(--g3);letter-spacing:.18em;margin-bottom:16px">// 照片墙 · PHOTO WALL</div>
+    <div id="photo-token-setup" style="display:none">
+      <div class="photo-token-bar">
+        <input type="password" id="photo-token-input" placeholder="粘贴 GitHub Personal Access Token">
+        <button onclick="savePhotoToken()">保存</button>
+      </div>
+      <div style="font-size:9px;color:var(--g3);letter-spacing:.08em;line-height:1.6;margin-bottom:14px">
+        GitHub → Settings → Developer settings → Fine-grained tokens → 选 Moon 仓库 → Contents: Read and write
+      </div>
+    </div>
+    <button class="photo-upload-btn" id="photo-upload-trigger" onclick="openPhotoModal()">[ + 上传照片 ]</button>
     <div id="photo-empty" style="text-align:center;padding:60px 20px;color:var(--g3);font-size:12px;letter-spacing:.15em;line-height:2">
-      <div style="font-size:48px;margin-bottom:16px;opacity:.3">🦀🦀</div>
-      两只螃蟹还没出发。<br>
-      假期开始后，这里会装满 clawd 的旅行照片。
+      <div style="font-size:48px;margin-bottom:16px;opacity:.3">📷</div>
+      还没有照片。<br>
+      点上面的按钮上传第一张。
     </div>
     <div class="photo-grid" id="photo-grid"></div>
+  </div>
+
+  <!-- PHOTO UPLOAD MODAL -->
+  <div class="photo-modal-overlay" id="photo-modal">
+    <div class="photo-modal">
+      <h3>// 上传照片</h3>
+      <div class="photo-drop" id="photo-drop" onclick="document.getElementById('photo-file').click()">
+        拖拽图片到这里 或 点击选择<br>
+        <span style="font-size:9px;opacity:.5">支持 jpg / png / webp</span>
+        <input type="file" id="photo-file" accept="image/*" style="display:none" onchange="handlePhotoSelect(event)">
+      </div>
+      <label>标题 / caption</label>
+      <input type="text" id="photo-caption" placeholder="这张照片是...">
+      <label>地点 (可选)</label>
+      <input type="text" id="photo-location" placeholder="在哪里拍的">
+      <div class="photo-status" id="photo-upload-status"></div>
+      <div class="photo-modal-btns">
+        <button onclick="closePhotoModal()">取消</button>
+        <button class="primary" onclick="uploadPhoto()">上传</button>
+      </div>
+    </div>
   </div>
 </div><!-- /#main -->
 
@@ -844,20 +901,162 @@ function renderMemory(){
 }
 
 // ══ PHOTO WALL ══
+const GITHUB_REPO='fxw9427-design/Moon';
+let _photoFile=null;
+
+function getPhotoToken(){return localStorage.getItem('moon_gh_token')||'';}
+function savePhotoToken(){
+  const t=document.getElementById('photo-token-input').value.trim();
+  if(!t)return;
+  localStorage.setItem('moon_gh_token',t);
+  document.getElementById('photo-token-setup').style.display='none';
+  setPhotoStatus('token 已保存 ✓');
+}
+function initPhotoToken(){
+  const t=getPhotoToken();
+  if(!t)document.getElementById('photo-token-setup').style.display='';
+}
+function setPhotoStatus(msg){document.getElementById('photo-upload-status').textContent=msg;}
+
+function getLocalPhotos(){
+  try{return JSON.parse(localStorage.getItem('moon_photos')||'[]');}
+  catch(e){return[];}
+}
+function saveLocalPhotos(arr){localStorage.setItem('moon_photos',JSON.stringify(arr));}
+
 function renderPhotos(){
-  if(!PHOTO_DATA||!PHOTO_DATA.length){document.getElementById('photo-empty').style.display='';return;}
+  const local=getLocalPhotos();
+  const all=[...PHOTO_DATA,...local].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  if(!all.length){document.getElementById('photo-empty').style.display='';return;}
   document.getElementById('photo-empty').style.display='none';
   const g=document.getElementById('photo-grid');g.innerHTML='';
-  PHOTO_DATA.forEach(item=>{
+  all.forEach(item=>{
     const card=document.createElement('div');card.className='photo-card';
-    card.innerHTML=`<img src="${item.src}" alt="${item.caption}" loading="lazy">
+    const isLocal=!!item._local;
+    card.innerHTML=`<img src="${item.src}" alt="${item.caption||''}" loading="lazy">
       <div class="photo-meta">
         <div class="photo-loc">${item.location||''}</div>
-        <div class="photo-cap">${item.caption}</div>
-        <div class="photo-date">${item.date} · ${item.id}</div>
-      </div>`;
+        <div class="photo-cap">${item.caption||''}</div>
+        <div class="photo-date">${item.date||''} · ${item.id||''}</div>
+      </div>${isLocal?`<button class="photo-del" onclick="event.stopPropagation();deletePhoto('${item.id}')" title="删除">×</button>`:''}`;
     g.appendChild(card);
   });
+}
+
+function openPhotoModal(){
+  const t=getPhotoToken();
+  if(!t){document.getElementById('photo-token-setup').style.display='';setPhotoStatus('请先设置 GitHub Token');return;}
+  _photoFile=null;
+  document.getElementById('photo-caption').value='';
+  document.getElementById('photo-location').value='';
+  const drop=document.getElementById('photo-drop');
+  drop.innerHTML='拖拽图片到这里 或 点击选择<br><span style="font-size:9px;opacity:.5">支持 jpg / png / webp</span><input type="file" id="photo-file" accept="image/*" style="display:none" onchange="handlePhotoSelect(event)">';
+  setPhotoStatus('');
+  document.getElementById('photo-modal').classList.add('active');
+}
+function closePhotoModal(){document.getElementById('photo-modal').classList.remove('active');}
+
+function handlePhotoSelect(e){
+  const file=e.target.files[0];if(!file)return;
+  _photoFile=file;
+  const reader=new FileReader();
+  reader.onload=function(ev){
+    const drop=document.getElementById('photo-drop');
+    drop.innerHTML=`<img src="${ev.target.result}"><br><span style="font-size:9px;opacity:.6">${file.name} · ${(file.size/1024).toFixed(0)}KB</span><input type="file" id="photo-file" accept="image/*" style="display:none" onchange="handlePhotoSelect(event)">`;
+  };
+  reader.readAsDataURL(file);
+}
+
+// drag & drop
+document.addEventListener('DOMContentLoaded',()=>{
+  setTimeout(()=>{
+    const drop=document.getElementById('photo-drop');
+    if(!drop)return;
+    drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('dragover');});
+    drop.addEventListener('dragleave',()=>drop.classList.remove('dragover'));
+    drop.addEventListener('drop',e=>{
+      e.preventDefault();drop.classList.remove('dragover');
+      if(e.dataTransfer.files.length){
+        _photoFile=e.dataTransfer.files[0];
+        const reader=new FileReader();
+        reader.onload=ev=>{
+          drop.innerHTML=`<img src="${ev.target.result}"><br><span style="font-size:9px;opacity:.6">${_photoFile.name} · ${(_photoFile.size/1024).toFixed(0)}KB</span><input type="file" id="photo-file" accept="image/*" style="display:none" onchange="handlePhotoSelect(event)">`;
+        };
+        reader.readAsDataURL(_photoFile);
+      }
+    });
+    initPhotoToken();
+  },500);
+});
+
+async function compressImage(file,maxW=1200){
+  return new Promise(resolve=>{
+    const img=new Image();
+    img.onload=()=>{
+      const canvas=document.createElement('canvas');
+      let w=img.width,h=img.height;
+      if(w>maxW){h=h*(maxW/w);w=maxW;}
+      canvas.width=w;canvas.height=h;
+      const ctx=canvas.getContext('2d');
+      ctx.drawImage(img,0,0,w,h);
+      canvas.toBlob(blob=>resolve(blob),'image/jpeg',0.82);
+    };
+    img.src=URL.createObjectURL(file);
+  });
+}
+
+async function uploadPhoto(){
+  if(!_photoFile){setPhotoStatus('请先选择图片');return;}
+  const caption=document.getElementById('photo-caption').value.trim();
+  if(!caption){setPhotoStatus('请填写标题');return;}
+  const location=document.getElementById('photo-location').value.trim();
+  const token=getPhotoToken();
+  if(!token){setPhotoStatus('请先设置 GitHub Token');return;}
+
+  setPhotoStatus('压缩中...');
+  const compressed=await compressImage(_photoFile);
+
+  setPhotoStatus('上传中...');
+  const reader=new FileReader();
+  reader.onload=async function(ev){
+    const b64=ev.target.result.split(',')[1];
+    const ts=Date.now();
+    const ext='jpg';
+    const filename=`photos/upload_${ts}.${ext}`;
+    const local=getLocalPhotos();
+    const nextId='P-'+ String(PHOTO_DATA.length+local.length+1).padStart(3,'0');
+    const now=new Date();
+    const dateStr=`${now.getFullYear()}.${String(now.getMonth()+1).padStart(2,'0')}.${String(now.getDate()).padStart(2,'0')}`;
+
+    try{
+      const resp=await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${filename}`,{
+        method:'PUT',
+        headers:{'Authorization':`Bearer ${token}`,'Content-Type':'application/json'},
+        body:JSON.stringify({message:`photo: ${nextId} · ${caption}`,content:b64})
+      });
+      if(!resp.ok){
+        const err=await resp.json();
+        if(resp.status===401){setPhotoStatus('Token 无效或过期，请重新设置');localStorage.removeItem('moon_gh_token');document.getElementById('photo-token-setup').style.display='';return;}
+        setPhotoStatus('上传失败: '+(err.message||resp.status));return;
+      }
+      const result=await resp.json();
+      const photoEntry={id:nextId,date:dateStr,src:result.content.download_url,caption:caption,location:location,_local:true};
+      local.push(photoEntry);
+      saveLocalPhotos(local);
+      renderPhotos();
+      closePhotoModal();
+      setPhotoStatus('');
+    }catch(e){setPhotoStatus('网络错误: '+e.message);}
+  };
+  reader.readAsDataURL(compressed);
+}
+
+function deletePhoto(id){
+  if(!confirm('删除这张照片？'))return;
+  let local=getLocalPhotos();
+  local=local.filter(p=>p.id!==id);
+  saveLocalPhotos(local);
+  renderPhotos();
 }
 
 function typewriter(el,text,speed){
