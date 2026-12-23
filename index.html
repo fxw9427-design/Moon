@@ -192,6 +192,16 @@ body::after{content:'';position:fixed;inset:0;background:radial-gradient(ellipse
 .tln.open .tlcontent::after{content:'';position:absolute;left:0;top:0;width:40%;height:100%;background:linear-gradient(to right,transparent,rgba(0,255,65,.04),transparent);animation:scanline 1.2s ease forwards}
 
 /* MEMORY CARDS */
+.mem-picker{position:relative;margin-bottom:20px;overflow:hidden;border:1px solid var(--bdr);background:rgba(0,255,65,.02)}
+.mem-picker-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:0}
+.mem-picker-track::-webkit-scrollbar{display:none}
+.mem-pill{scroll-snap-align:center;flex:0 0 auto;padding:10px 18px;font-family:'VT323',monospace;font-size:14px;letter-spacing:.15em;color:var(--g3);cursor:pointer;white-space:nowrap;transition:all .2s;border-right:1px solid var(--bdr2);user-select:none}
+.mem-pill:last-child{border-right:none}
+.mem-pill:hover{color:var(--g);background:rgba(0,255,65,.04)}
+.mem-pill.active{color:#fff;background:rgba(0,255,65,.1);text-shadow:0 0 10px var(--g)}
+.mem-pill .pill-count{font-size:9px;color:var(--g4);margin-left:6px}
+.mem-pill.active .pill-count{color:var(--g3)}
+.mem-picker-label{position:absolute;top:0;right:0;padding:3px 8px;font-size:8px;color:var(--g4);letter-spacing:.2em;pointer-events:none}
 .mem-month{width:100%;margin:18px 0 10px;cursor:pointer;user-select:none;display:flex;align-items:center;gap:9px}
 .mem-month:first-child{margin-top:0}
 .mem-month-label{font-family:'VT323',monospace;font-size:clamp(13px,1.6vw,17px);letter-spacing:.2em;color:var(--g);transition:color .2s}
@@ -515,6 +525,7 @@ body.layer2 .l2-badge{display:inline-block;font-size:9px;color:rgba(255,200,100,
 
   <!-- MEMORY -->
   <div class="panel" id="panel-mem">
+    <div class="mem-picker" id="mem-picker"><div class="mem-picker-track" id="mem-picker-track"></div><div class="mem-picker-label">SCROLL →</div></div>
     <div style="font-size:10px;color:var(--g3);letter-spacing:.18em;margin-bottom:16px">// 点击卡片翻转查看完整记忆 · CLICK TO FLIP</div>
     <div class="mgrid" id="mgrid"></div>
   </div>
@@ -866,6 +877,7 @@ function renderTimeline(){
 function renderMemory(){
   if(!MEMORY_DATA)return;
   const g=document.getElementById('mgrid');g.innerHTML='';
+  const track=document.getElementById('mem-picker-track');track.innerHTML='';
   const groups=new Map();
   MEMORY_DATA.forEach(item=>{
     const m=item.date.match(/(\d{4})\.(\d{2})/);
@@ -873,15 +885,39 @@ function renderMemory(){
     if(!groups.has(key))groups.set(key,[]);
     groups.get(key).push(item);
   });
-  const months=['01','02','03','04','05','06','07','08','09','10','11','12'];
   const monthNames=['一月','二月','三月','四月','五月','六月','七月','八月','九月','十月','十一月','十二月'];
   const keys=[...groups.keys()].sort();
   const lastKey=keys[keys.length-1];
+  const headerMap=new Map();
+  // "全部" pill
+  const allPill=document.createElement('div');
+  allPill.className='mem-pill active';
+  allPill.innerHTML=`全部<span class="pill-count">${MEMORY_DATA.length}</span>`;
+  allPill.addEventListener('click',()=>{
+    track.querySelectorAll('.mem-pill').forEach(p=>p.classList.remove('active'));
+    allPill.classList.add('active');
+    headerMap.forEach((v)=>{v.header.style.display='';v.grid.style.display='';v.header.classList.remove('collapsed');v.grid.classList.remove('collapsed');});
+  });
+  track.appendChild(allPill);
   keys.forEach(key=>{
     const items=groups.get(key);
     const parts=key.split('.');
     const label=parts.length===2?parts[0]+' · '+monthNames[parseInt(parts[1])-1]:key;
+    const shortLabel=parts.length===2?parts[0].slice(2)+'.'+monthNames[parseInt(parts[1])-1]:key;
     const isLatest=key===lastKey;
+    // picker pill
+    const pill=document.createElement('div');
+    pill.className='mem-pill';
+    pill.innerHTML=`${shortLabel}<span class="pill-count">${items.length}</span>`;
+    pill.addEventListener('click',()=>{
+      track.querySelectorAll('.mem-pill').forEach(p=>p.classList.remove('active'));
+      pill.classList.add('active');
+      headerMap.forEach((v,k)=>{
+        if(k===key){v.header.style.display='';v.grid.style.display='';v.header.classList.remove('collapsed');v.grid.classList.remove('collapsed');}
+        else{v.header.style.display='none';v.grid.style.display='none';}
+      });
+    });
+    track.appendChild(pill);
     const header=document.createElement('div');
     header.className='mem-month'+(isLatest?'':' collapsed');
     header.innerHTML=`<span class="mem-month-arrow">▼</span><span class="mem-month-label">${label}</span><div class="mem-month-line"></div><span class="mem-month-count">${items.length} 张</span>`;
@@ -921,9 +957,12 @@ function renderMemory(){
       header.classList.toggle('collapsed');
       grid.classList.toggle('collapsed');
     });
+    headerMap.set(key,{header,grid});
     g.appendChild(header);
     g.appendChild(grid);
   });
+  // scroll picker to end (latest month)
+  setTimeout(()=>track.scrollLeft=track.scrollWidth,50);
 }
 
 // ══ PHOTO WALL ══
