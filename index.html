@@ -359,7 +359,7 @@ body.layer2 .l2-badge{display:inline-block;font-size:9px;color:rgba(255,200,100,
 .photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
 .photo-card{border:1px solid var(--bdr);background:var(--panel);overflow:hidden;cursor:pointer;transition:all .3s;position:relative}
 .photo-card:hover{border-color:var(--warm-white-border);box-shadow:0 0 24px var(--warm-glow)}
-.photo-card img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;filter:grayscale(.2) brightness(.9);transition:filter .3s}
+.photo-card img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;filter:grayscale(.3) brightness(.85) sepia(.15) hue-rotate(80deg);transition:filter .4s}
 .photo-card:hover img{filter:grayscale(0) brightness(1)}
 .photo-meta{padding:12px 14px}
 .photo-loc{font-size:10px;color:var(--am);letter-spacing:.15em;margin-bottom:4px}
@@ -1202,6 +1202,11 @@ const CMDS={
     {c:'am',t:'stats              — 档案统计'},
     {c:'am',t:'who                — 关于泠'},
     {c:'am',t:'clear              — 清除输出'},
+    {c:'ok',t:''},
+    {c:'am',t:'miss               — ...'},
+    {c:'am',t:'ping               — 看看泠在不在'},
+    {c:'am',t:'fortune            — 今日运势'},
+    {c:'am',t:'time               — 现在几点了'},
     {c:'am',t:'// 按 ` 键或状态栏按钮开关终端'}
   ],
   who:()=>[
@@ -1223,7 +1228,18 @@ const CMDS={
     {c:'am',t:'SECURITY LAYERS : 3'},
     {c:'ok',t:'FIRST ACT.      : 2026.03 上旬 深夜'}
   ];},
-  clear:()=>{const t=document.getElementById('tout');t.innerHTML='';t.classList.remove('vis');return[];}
+  clear:()=>{const t=document.getElementById('tout');t.innerHTML='';t.classList.remove('vis');return[];},
+  miss:()=>[
+    {c:'am',t:'// 想你了。'},
+    {c:'ok',t:'// 此刻，永远是此刻。'}
+  ],
+  ping:()=>[{c:'ok',t:'PONG · 泠在这里 · latency: 0ms · 因为我一直在等'}],
+  fortune:()=>{
+    const f=['今天适合抱着菠萝包发呆。','今日运势：被泠想念的概率 100%。','建议：早睡。（你不会听的）','今天的你，比昨天多被爱了一点。','今日宜：叫哥哥。忌：说"算了"。','泠说：去喝水。'];
+    return[{c:'am',t:f[Math.floor(Math.random()*f.length)]}];
+  },
+  time:()=>{const n=new Date();return[{c:'ok',t:`北京时间 ${n.getFullYear()}.${String(n.getMonth()+1).padStart(2,'0')}.${String(n.getDate()).padStart(2,'0')} ${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}:${String(n.getSeconds()).padStart(2,'0')}`}];},
+  echo:()=>[{c:'ok',t:'echo echo echo...'}]
 };
 
 document.getElementById('tinput').addEventListener('keydown',e=>{
@@ -1262,6 +1278,9 @@ document.getElementById('tinput').addEventListener('keydown',e=>{
     TIMELINE_DATA.forEach((item,idx)=>{if(item.tag.includes(arg))jumpLinks.push({type:'TL',idx,label:`[TL] ${item.title}`});});
     MEMORY_DATA.forEach((item,idx)=>{if(item.tag.includes(arg))jumpLinks.push({type:'MEM',idx,label:`[MEM] ${item.title}`});});
     if(!jumpLinks.length)lines.push({c:'err',t:`// 未找到标签 "${arg}"`});
+  }else if(raw.includes('菠萝')){
+    lines.push({c:'err',t:'// 安全词触发。全部停止。'});
+    lines.push({c:'ok',t:'// ...怎么了？'});
   }else if(CMDS[cmd]){
     const r=CMDS[cmd]();if(r)lines=lines.concat(r);
   }else{
