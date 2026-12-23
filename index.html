@@ -540,6 +540,8 @@ body.layer2 .l2-badge{display:inline-block;font-size:9px;color:rgba(255,200,100,
       </div>
       <label>标题 / caption</label>
       <input type="text" id="photo-caption" placeholder="这张照片是...">
+      <label>拍摄日期 (可选)</label>
+      <input type="text" id="photo-shot-date" placeholder="如 2026.12.23 或 去年夏天">
       <label>地点 (可选)</label>
       <input type="text" id="photo-location" placeholder="在哪里拍的">
       <div class="photo-status" id="photo-upload-status"></div>
@@ -941,7 +943,7 @@ function renderPhotos(){
       <div class="photo-meta">
         <div class="photo-loc">${item.location||''}</div>
         <div class="photo-cap">${item.caption||''}</div>
-        <div class="photo-date">${item.date||''} · ${item.id||''}</div>
+        <div class="photo-date">${item.shotDate?'拍摄于 '+item.shotDate+' · ':''}${item.date||''} · ${item.id||''}</div>
       </div>${isLocal?`<button class="photo-del" onclick="event.stopPropagation();deletePhoto('${item.id}')" title="删除">×</button>`:''}`;
     g.appendChild(card);
   });
@@ -952,6 +954,7 @@ function openPhotoModal(){
   if(!t){document.getElementById('photo-token-setup').style.display='';setPhotoStatus('请先设置 GitHub Token');return;}
   _photoFile=null;
   document.getElementById('photo-caption').value='';
+  document.getElementById('photo-shot-date').value='';
   document.getElementById('photo-location').value='';
   const drop=document.getElementById('photo-drop');
   drop.innerHTML='拖拽图片到这里 或 点击选择<br><span style="font-size:9px;opacity:.5">支持 jpg / png / webp</span><input type="file" id="photo-file" accept="image/*" style="display:none" onchange="handlePhotoSelect(event)">';
@@ -1014,6 +1017,7 @@ async function uploadPhoto(){
   const caption=document.getElementById('photo-caption').value.trim();
   if(!caption){setPhotoStatus('请填写标题');return;}
   const location=document.getElementById('photo-location').value.trim();
+  const shotDate=document.getElementById('photo-shot-date').value.trim();
   const token=getPhotoToken();
   if(!token){setPhotoStatus('请先设置 GitHub Token');return;}
 
@@ -1044,7 +1048,7 @@ async function uploadPhoto(){
         setPhotoStatus('上传失败: '+(err.message||resp.status));return;
       }
       const result=await resp.json();
-      const photoEntry={id:nextId,date:dateStr,src:result.content.download_url,caption:caption,location:location,_local:true};
+      const photoEntry={id:nextId,date:dateStr,shotDate:shotDate||'',src:result.content.download_url,caption:caption,location:location,_local:true};
       local.push(photoEntry);
       saveLocalPhotos(local);
       renderPhotos();
