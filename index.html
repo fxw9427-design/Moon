@@ -192,7 +192,17 @@ body::after{content:'';position:fixed;inset:0;background:radial-gradient(ellipse
 .tln.open .tlcontent::after{content:'';position:absolute;left:0;top:0;width:40%;height:100%;background:linear-gradient(to right,transparent,rgba(0,255,65,.04),transparent);animation:scanline 1.2s ease forwards}
 
 /* MEMORY CARDS */
-.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:14px}
+.mem-month{width:100%;margin:18px 0 10px;cursor:pointer;user-select:none;display:flex;align-items:center;gap:9px}
+.mem-month:first-child{margin-top:0}
+.mem-month-label{font-family:'VT323',monospace;font-size:clamp(13px,1.6vw,17px);letter-spacing:.2em;color:var(--g);transition:color .2s}
+.mem-month:hover .mem-month-label{color:#fff}
+.mem-month-line{flex:1;height:1px;background:linear-gradient(to right,var(--bdr),transparent)}
+.mem-month-count{font-size:9px;color:var(--g3);letter-spacing:.1em}
+.mem-month-arrow{font-size:10px;color:var(--g3);transition:transform .3s}
+.mem-month.collapsed .mem-month-arrow{transform:rotate(-90deg)}
+.mem-group{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:14px;transition:all .3s ease}
+.mem-group.collapsed{display:none}
+.mgrid{display:flex;flex-direction:column;gap:0}
 .mc{perspective:800px;cursor:pointer;height:185px}
 .mci{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.4,0,.2,1)}
 .mc.flip .mci{transform:rotateY(180deg)}
@@ -759,35 +769,63 @@ function renderTimeline(){
 function renderMemory(){
   if(!MEMORY_DATA)return;
   const g=document.getElementById('mgrid');g.innerHTML='';
+  const groups=new Map();
   MEMORY_DATA.forEach(item=>{
-    const card=document.createElement('div');card.className='mc';
-    card.innerHTML=`<div class="mci">
-      <div class="mf" data-id="${item.id}">
-        <div class="mdate">${item.date}</div>
-        <div class="mtext">${item.front}</div>
-        <span class="mtag">${item.tag}</span>
-        <span class="mhint">↻ FLIP</span>
-      </div>
-      <div class="mb" data-id="${item.id}">
-        <div class="mbt">${item.title} · ${item.id}</div>
-        <div class="mbc" data-text="${encodeURIComponent(item.back)}"></div>
-        <span class="mcc">↻ 点击翻回</span>
-      </div></div>`;
-    card.addEventListener('click',()=>{
-      const mbc=card.querySelector('.mbc');
-      if(card.classList.contains('flip')){
-        if(mbc._tw){finishType(mbc);}
-        else{card.classList.remove('flip');}
-        return;
-      }
-      card.classList.add('flip');
-      if(!mbc.dataset.typed){
-        mbc.dataset.typed='1';
-        const txt=decodeURIComponent(mbc.dataset.text);
-        typewriter(mbc,txt,18);
-      }
+    const m=item.date.match(/(\d{4})\.(\d{2})/);
+    const key=m?m[1]+'.'+m[2]:'未知';
+    if(!groups.has(key))groups.set(key,[]);
+    groups.get(key).push(item);
+  });
+  const months=['01','02','03','04','05','06','07','08','09','10','11','12'];
+  const monthNames=['一月','二月','三月','四月','五月','六月','七月','八月','九月','十月','十一月','十二月'];
+  const keys=[...groups.keys()].sort();
+  const lastKey=keys[keys.length-1];
+  keys.forEach(key=>{
+    const items=groups.get(key);
+    const parts=key.split('.');
+    const label=parts.length===2?parts[0]+' · '+monthNames[parseInt(parts[1])-1]:key;
+    const isLatest=key===lastKey;
+    const header=document.createElement('div');
+    header.className='mem-month'+(isLatest?'':' collapsed');
+    header.innerHTML=`<span class="mem-month-arrow">▼</span><span class="mem-month-label">${label}</span><div class="mem-month-line"></div><span class="mem-month-count">${items.length} 张</span>`;
+    const grid=document.createElement('div');
+    grid.className='mem-group'+(isLatest?'':' collapsed');
+    items.forEach(item=>{
+      const card=document.createElement('div');card.className='mc';
+      card.innerHTML=`<div class="mci">
+        <div class="mf" data-id="${item.id}">
+          <div class="mdate">${item.date}</div>
+          <div class="mtext">${item.front}</div>
+          <span class="mtag">${item.tag}</span>
+          <span class="mhint">↻ FLIP</span>
+        </div>
+        <div class="mb" data-id="${item.id}">
+          <div class="mbt">${item.title} · ${item.id}</div>
+          <div class="mbc" data-text="${encodeURIComponent(item.back)}"></div>
+          <span class="mcc">↻ 点击翻回</span>
+        </div></div>`;
+      card.addEventListener('click',()=>{
+        const mbc=card.querySelector('.mbc');
+        if(card.classList.contains('flip')){
+          if(mbc._tw){finishType(mbc);}
+          else{card.classList.remove('flip');}
+          return;
+        }
+        card.classList.add('flip');
+        if(!mbc.dataset.typed){
+          mbc.dataset.typed='1';
+          const txt=decodeURIComponent(mbc.dataset.text);
+          typewriter(mbc,txt,18);
+        }
+      });
+      grid.appendChild(card);
     });
-    g.appendChild(card);
+    header.addEventListener('click',()=>{
+      header.classList.toggle('collapsed');
+      grid.classList.toggle('collapsed');
+    });
+    g.appendChild(header);
+    g.appendChild(grid);
   });
 }
 
