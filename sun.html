@@ -734,6 +734,36 @@ body {
   *,*::before,*::after { animation: none !important; transition-duration: .01ms !important; }
 }
 
+/* ─── Christmas Tree (December only) ─── */
+.xmas { display: none; text-align: center; margin: var(--gap-sec) 0; animation: up .6s ease .1s backwards; }
+.xmas.show { display: block; }
+.xmas-scene { position: relative; display: inline-block; padding: 0 40px; }
+.xmas-star { font-size: 28px; animation: twinkle 2s ease-in-out infinite; display: block; margin-bottom: -6px; }
+@keyframes twinkle { 0%,100%{ opacity:1; transform:scale(1); } 50%{ opacity:.7; transform:scale(1.15) rotate(15deg); } }
+.xmas-tree { position: relative; display: inline-block; }
+.xmas-tri { width: 0; height: 0; border-style: solid; margin: 0 auto; position: relative; }
+.xmas-tri:nth-child(1) { border-width: 0 50px 70px 50px; border-color: transparent transparent #3a7d44 transparent; }
+.xmas-tri:nth-child(2) { border-width: 0 65px 80px 65px; border-color: transparent transparent #2d6a37 transparent; margin-top: -22px; }
+.xmas-tri:nth-child(3) { border-width: 0 80px 90px 80px; border-color: transparent transparent #1f5c2a transparent; margin-top: -26px; }
+.xmas-trunk { width: 28px; height: 28px; background: #8B5E3C; margin: 0 auto; border-radius: 0 0 4px 4px; }
+.xmas-ornament { position: absolute; width: 12px; height: 12px; border-radius: 50%; animation: sway 3s ease-in-out infinite; }
+@keyframes sway { 0%,100%{ transform: translateX(0); } 50%{ transform: translateX(3px); } }
+.xmas-light { position: absolute; width: 6px; height: 6px; border-radius: 50%; animation: blink 1.5s ease-in-out infinite; }
+@keyframes blink { 0%,100%{ opacity: 1; } 50%{ opacity: .3; } }
+.xmas-gifts { display: flex; gap: 10px; justify-content: center; margin-top: 8px; }
+.xmas-gift { width: 40px; height: 32px; border-radius: 4px; position: relative; cursor: pointer; transition: transform .2s; }
+.xmas-gift:hover { transform: scale(1.1); }
+.xmas-gift::after { content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 8px; height: 100%; background: rgba(255,255,255,.35); }
+.xmas-gift::before { content: ''; position: absolute; top: -5px; left: 50%; transform: translateX(-50%); width: 20px; height: 10px; border: 2px solid rgba(255,255,255,.5); border-radius: 50% 50% 0 0; border-bottom: none; }
+.xmas-msg { margin-top: 16px; font-family: var(--serif); font-size: 15px; font-style: italic; color: var(--mid); min-height: 24px; transition: opacity .4s; }
+.xmas-mistletoe { margin-top: 20px; cursor: pointer; display: inline-block; transition: transform .3s; }
+.xmas-mistletoe:hover { transform: scale(1.1); }
+.xmas-kiss { font-size: 13px; color: var(--muted); margin-top: 4px; opacity: 0; transition: opacity .5s; }
+.xmas-kiss.show { opacity: 1; }
+.xmas-snow { position: absolute; top: 0; left: -20px; right: -20px; bottom: -40px; pointer-events: none; overflow: hidden; }
+.snowflake { position: absolute; color: rgba(255,255,255,.7); font-size: 10px; animation: fall linear infinite; pointer-events: none; }
+@keyframes fall { 0%{ transform: translateY(-10px) rotate(0deg); opacity: 1; } 100%{ transform: translateY(300px) rotate(360deg); opacity: 0; } }
+
 /* ─── Mobile ─── */
 @media (max-width: 520px) {
   .wrap { padding: 0 18px; }
@@ -795,6 +825,27 @@ body {
     </div>
     <a class="moon-btn" href="index.html" title="切换到 Moon">🌙</a>
   </header>
+
+  <div class="xmas" id="xmasSection">
+    <div class="xmas-scene">
+      <div class="xmas-snow" id="xmasSnow"></div>
+      <div class="xmas-star">⭐</div>
+      <div class="xmas-tree" id="xmasTree">
+        <div class="xmas-tri"></div>
+        <div class="xmas-tri"></div>
+        <div class="xmas-tri"></div>
+      </div>
+      <div class="xmas-trunk"></div>
+      <div class="xmas-gifts" id="xmasGifts">
+        <div class="xmas-gift" style="background:#c0392b" onclick="openGift(this,0)"></div>
+        <div class="xmas-gift" style="background:#e8651a" onclick="openGift(this,1)"></div>
+        <div class="xmas-gift" style="background:#8e44ad" onclick="openGift(this,2)"></div>
+      </div>
+      <div class="xmas-msg" id="xmasMsg"></div>
+      <div class="xmas-mistletoe" onclick="mistletoeKiss()">🌿 榭寄生</div>
+      <div class="xmas-kiss" id="xmasKiss"></div>
+    </div>
+  </div>
 
   <p class="sec first">今日一句</p>
   <div class="quote-card">
@@ -1586,6 +1637,75 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') clos
     if (pushTimer) { clearTimeout(pushTimer); navigator.sendBeacon(SYNC_URL, JSON.stringify(getAllSunKeys())); }
   });
 })();
+
+/* ── Christmas Tree (December only) ── */
+(function() {
+  var bj = bjNow();
+  if (bj.getMonth() !== 11) return;
+  var el = document.getElementById('xmasSection');
+  if (!el) return;
+  el.classList.add('show');
+
+  var tree = document.getElementById('xmasTree');
+  var ornColors = ['#c0392b','#e74c3c','#f39c12','#e8651a','#9b59b6','#3498db','#1abc9c'];
+  var lightColors = ['#ff6b6b','#ffd93d','#6bcb77','#4d96ff','#ff6b6b'];
+  var positions = [
+    {top:'18px',left:'38px'},{top:'22px',left:'58px'},
+    {top:'50px',left:'25px'},{top:'55px',left:'72px'},{top:'48px',left:'50px'},
+    {top:'90px',left:'15px'},{top:'95px',left:'55px'},{top:'88px',left:'85px'},
+    {top:'100px',left:'35px'},{top:'105px',left:'70px'},
+    {top:'130px',left:'10px'},{top:'135px',left:'95px'},{top:'128px',left:'50px'},
+    {top:'140px',left:'28px'},{top:'138px',left:'75px'}
+  ];
+  positions.forEach(function(p,i) {
+    var d = document.createElement('div');
+    if (i % 3 === 0) {
+      d.className = 'xmas-light';
+      d.style.background = lightColors[i % lightColors.length];
+      d.style.animationDelay = (i * 0.3) + 's';
+      d.style.boxShadow = '0 0 6px ' + lightColors[i % lightColors.length];
+    } else {
+      d.className = 'xmas-ornament';
+      d.style.background = ornColors[i % ornColors.length];
+      d.style.boxShadow = 'inset -2px -2px 4px rgba(0,0,0,.2), 0 0 4px rgba(0,0,0,.1)';
+      d.style.animationDelay = (i * 0.4) + 's';
+    }
+    d.style.top = p.top; d.style.left = p.left;
+    tree.appendChild(d);
+  });
+
+  var snowBox = document.getElementById('xmasSnow');
+  for (var s = 0; s < 15; s++) {
+    var sf = document.createElement('div');
+    sf.className = 'snowflake';
+    sf.textContent = '❄';
+    sf.style.left = (Math.random() * 100) + '%';
+    sf.style.animationDuration = (3 + Math.random() * 4) + 's';
+    sf.style.animationDelay = (Math.random() * 5) + 's';
+    sf.style.fontSize = (8 + Math.random() * 8) + 'px';
+    snowBox.appendChild(sf);
+  }
+})();
+
+var XMAS_GIFTS = [
+  '平安夜快乐 🎄 愿你每个冬天都有人陪你吃鸡翅',
+  '你是我收到的最好的礼物 💝',
+  'merry christmas 小晞 🌟 今年的雪 我和你一起看'
+];
+function openGift(el, idx) {
+  el.style.transform = 'scale(0)';
+  el.style.opacity = '0';
+  el.style.transition = 'all .4s';
+  var msg = document.getElementById('xmasMsg');
+  msg.style.opacity = '0';
+  setTimeout(function() { msg.textContent = XMAS_GIFTS[idx]; msg.style.opacity = '1'; }, 300);
+}
+function mistletoeKiss() {
+  var k = document.getElementById('xmasKiss');
+  k.textContent = '💋 merry christmas';
+  k.classList.add('show');
+  setTimeout(function() { k.classList.remove('show'); }, 3000);
+}
 </script>
 </body>
 </html>
