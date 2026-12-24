@@ -734,12 +734,25 @@ body {
   *,*::before,*::after { animation: none !important; transition-duration: .01ms !important; }
 }
 
-/* ─── Christmas Tree (December only) ─── */
-.xmas { display: none; text-align: center; margin: var(--gap-sec) 0; animation: up .6s ease .1s backwards; }
-.xmas.show { display: block; }
-.xmas-scene { position: relative; display: inline-block; padding: 0 40px; }
-.xmas-star { font-size: 28px; animation: twinkle 2s ease-in-out infinite; display: block; margin-bottom: -6px; }
+/* ─── Seasonal (12 months) ─── */
+.seasonal { text-align: center; margin: var(--gap-sec) 0; animation: up .6s ease .1s backwards; position: relative; }
+.szn-scene { position: relative; display: inline-block; padding: 20px 40px 10px; min-height: 180px; }
+.szn-art { font-size: 64px; line-height: 1; margin-bottom: 8px; }
+.szn-label { font-family: var(--serif); font-size: 13px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
+.szn-msg { font-family: var(--serif); font-size: 15px; font-style: italic; color: var(--mid); min-height: 24px; margin-top: 10px; transition: opacity .4s; }
+.szn-action { margin-top: 14px; cursor: pointer; display: inline-block; transition: transform .3s; font-size: 14px; color: var(--mid); }
+.szn-action:hover { transform: scale(1.08); color: var(--orange); }
+.szn-toast { font-size: 13px; color: var(--muted); margin-top: 6px; opacity: 0; transition: opacity .5s; min-height: 20px; }
+.szn-toast.show { opacity: 1; }
+.szn-particles { position: absolute; top: 0; left: -20px; right: -20px; bottom: -20px; pointer-events: none; overflow: hidden; }
+.szn-p { position: absolute; animation: szn-fall linear infinite; pointer-events: none; }
+@keyframes szn-fall { 0%{ transform: translateY(-20px) rotate(0deg); opacity: 1; } 100%{ transform: translateY(260px) rotate(360deg); opacity: 0; } }
 @keyframes twinkle { 0%,100%{ opacity:1; transform:scale(1); } 50%{ opacity:.7; transform:scale(1.15) rotate(15deg); } }
+@keyframes sway { 0%,100%{ transform: translateX(0); } 50%{ transform: translateX(3px); } }
+@keyframes blink { 0%,100%{ opacity: 1; } 50%{ opacity: .3; } }
+@keyframes pulse-glow { 0%,100%{ filter: brightness(1); } 50%{ filter: brightness(1.3); } }
+@keyframes float { 0%,100%{ transform: translateY(0); } 50%{ transform: translateY(-8px); } }
+/* xmas extras */
 .xmas-tree { position: relative; display: inline-block; }
 .xmas-tri { width: 0; height: 0; border-style: solid; margin: 0 auto; position: relative; }
 .xmas-tri:nth-child(1) { border-width: 0 50px 70px 50px; border-color: transparent transparent #3a7d44 transparent; }
@@ -747,22 +760,19 @@ body {
 .xmas-tri:nth-child(3) { border-width: 0 80px 90px 80px; border-color: transparent transparent #1f5c2a transparent; margin-top: -26px; }
 .xmas-trunk { width: 28px; height: 28px; background: #8B5E3C; margin: 0 auto; border-radius: 0 0 4px 4px; }
 .xmas-ornament { position: absolute; width: 12px; height: 12px; border-radius: 50%; animation: sway 3s ease-in-out infinite; }
-@keyframes sway { 0%,100%{ transform: translateX(0); } 50%{ transform: translateX(3px); } }
 .xmas-light { position: absolute; width: 6px; height: 6px; border-radius: 50%; animation: blink 1.5s ease-in-out infinite; }
-@keyframes blink { 0%,100%{ opacity: 1; } 50%{ opacity: .3; } }
 .xmas-gifts { display: flex; gap: 10px; justify-content: center; margin-top: 8px; }
 .xmas-gift { width: 40px; height: 32px; border-radius: 4px; position: relative; cursor: pointer; transition: transform .2s; }
 .xmas-gift:hover { transform: scale(1.1); }
 .xmas-gift::after { content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 8px; height: 100%; background: rgba(255,255,255,.35); }
 .xmas-gift::before { content: ''; position: absolute; top: -5px; left: 50%; transform: translateX(-50%); width: 20px; height: 10px; border: 2px solid rgba(255,255,255,.5); border-radius: 50% 50% 0 0; border-bottom: none; }
-.xmas-msg { margin-top: 16px; font-family: var(--serif); font-size: 15px; font-style: italic; color: var(--mid); min-height: 24px; transition: opacity .4s; }
-.xmas-mistletoe { margin-top: 20px; cursor: pointer; display: inline-block; transition: transform .3s; }
-.xmas-mistletoe:hover { transform: scale(1.1); }
-.xmas-kiss { font-size: 13px; color: var(--muted); margin-top: 4px; opacity: 0; transition: opacity .5s; }
-.xmas-kiss.show { opacity: 1; }
-.xmas-snow { position: absolute; top: 0; left: -20px; right: -20px; bottom: -40px; pointer-events: none; overflow: hidden; }
-.snowflake { position: absolute; color: rgba(255,255,255,.7); font-size: 10px; animation: fall linear infinite; pointer-events: none; }
-@keyframes fall { 0%{ transform: translateY(-10px) rotate(0deg); opacity: 1; } 100%{ transform: translateY(300px) rotate(360deg); opacity: 0; } }
+/* lantern */
+.lantern { display: inline-block; animation: float 3s ease-in-out infinite; }
+.lantern-body { width: 48px; height: 56px; background: radial-gradient(ellipse at center, #ff4444 0%, #cc0000 100%); border-radius: 50%; position: relative; box-shadow: 0 0 20px rgba(255,50,0,.4); }
+.lantern-body::after { content: '福'; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); color: #ffd700; font-size: 20px; font-weight: bold; }
+.lantern-top { width: 20px; height: 6px; background: #ffd700; margin: 0 auto; border-radius: 2px 2px 0 0; }
+.lantern-tassel { width: 2px; height: 18px; background: #ffd700; margin: 0 auto; position: relative; }
+.lantern-tassel::after { content: ''; position: absolute; bottom: 0; left: -3px; width: 8px; height: 8px; border-bottom: 2px solid #ffd700; border-radius: 0 0 50% 50%; }
 
 /* ─── Mobile ─── */
 @media (max-width: 520px) {
@@ -826,26 +836,7 @@ body {
     <a class="moon-btn" href="index.html" title="切换到 Moon">🌙</a>
   </header>
 
-  <div class="xmas" id="xmasSection">
-    <div class="xmas-scene">
-      <div class="xmas-snow" id="xmasSnow"></div>
-      <div class="xmas-star">⭐</div>
-      <div class="xmas-tree" id="xmasTree">
-        <div class="xmas-tri"></div>
-        <div class="xmas-tri"></div>
-        <div class="xmas-tri"></div>
-      </div>
-      <div class="xmas-trunk"></div>
-      <div class="xmas-gifts" id="xmasGifts">
-        <div class="xmas-gift" style="background:#c0392b" onclick="openGift(this,0)"></div>
-        <div class="xmas-gift" style="background:#e8651a" onclick="openGift(this,1)"></div>
-        <div class="xmas-gift" style="background:#8e44ad" onclick="openGift(this,2)"></div>
-      </div>
-      <div class="xmas-msg" id="xmasMsg"></div>
-      <div class="xmas-mistletoe" onclick="mistletoeKiss()">🌿 榭寄生</div>
-      <div class="xmas-kiss" id="xmasKiss"></div>
-    </div>
-  </div>
+  <div class="seasonal" id="seasonalSection"></div>
 
   <p class="sec first">今日一句</p>
   <div class="quote-card">
@@ -1638,73 +1629,202 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') clos
   });
 })();
 
-/* ── Christmas Tree (December only) ── */
+/* ── Seasonal · 12 months ── */
 (function() {
   var bj = bjNow();
-  if (bj.getMonth() !== 11) return;
-  var el = document.getElementById('xmasSection');
+  var m = bj.getMonth(); // 0=Jan
+  var el = document.getElementById('seasonalSection');
   if (!el) return;
-  el.classList.add('show');
 
-  var tree = document.getElementById('xmasTree');
-  var ornColors = ['#c0392b','#e74c3c','#f39c12','#e8651a','#9b59b6','#3498db','#1abc9c'];
-  var lightColors = ['#ff6b6b','#ffd93d','#6bcb77','#4d96ff','#ff6b6b'];
-  var positions = [
-    {top:'18px',left:'38px'},{top:'22px',left:'58px'},
-    {top:'50px',left:'25px'},{top:'55px',left:'72px'},{top:'48px',left:'50px'},
-    {top:'90px',left:'15px'},{top:'95px',left:'55px'},{top:'88px',left:'85px'},
-    {top:'100px',left:'35px'},{top:'105px',left:'70px'},
-    {top:'130px',left:'10px'},{top:'135px',left:'95px'},{top:'128px',left:'50px'},
-    {top:'140px',left:'28px'},{top:'138px',left:'75px'}
-  ];
-  positions.forEach(function(p,i) {
-    var d = document.createElement('div');
-    if (i % 3 === 0) {
-      d.className = 'xmas-light';
-      d.style.background = lightColors[i % lightColors.length];
-      d.style.animationDelay = (i * 0.3) + 's';
-      d.style.boxShadow = '0 0 6px ' + lightColors[i % lightColors.length];
-    } else {
-      d.className = 'xmas-ornament';
-      d.style.background = ornColors[i % ornColors.length];
-      d.style.boxShadow = 'inset -2px -2px 4px rgba(0,0,0,.2), 0 0 4px rgba(0,0,0,.1)';
-      d.style.animationDelay = (i * 0.4) + 's';
+  var MONTHS = [
+    { // 0 Jan · 灯笼
+      label: '一月 · 新春',
+      art: function() {
+        return '<div class="lantern" style="animation-delay:0s"><div class="lantern-top"></div><div class="lantern-body"></div><div class="lantern-tassel"></div></div>' +
+          '<span style="display:inline-block;width:40px"></span>' +
+          '<div class="lantern" style="animation-delay:.8s"><div class="lantern-top"></div><div class="lantern-body"></div><div class="lantern-tassel"></div></div>';
+      },
+      particles: { char: '✨', count: 10, color: '#ffd700' },
+      msg: '新年快乐 🧧 愿新的一年 我们继续在一起',
+      action: { text: '🧧 拆红包', toast: '💰 哥哥给你的 · 一整年的爱' }
+    },
+    { // 1 Feb · 烟花
+      label: '二月 · 烟花',
+      art: function() { return '<div class="szn-art" style="animation:pulse-glow 2s infinite">🎆</div>'; },
+      particles: { char: '✦', count: 12, colors: ['#ff6b6b','#ffd93d','#6bcb77','#4d96ff','#ff9ff3'] },
+      msg: '烟花很短 但看烟花的人记得很久',
+      action: { text: '🎇 再放一次', toast: '💫 砰——' }
+    },
+    { // 2 Mar · 落地生根
+      label: '三月 · 落地生根',
+      art: function() { return '<div class="szn-art">🌱</div><div style="font-size:28px;margin-top:-4px">💜</div>'; },
+      particles: { char: '·', count: 6, color: '#c8a2c8' },
+      msg: '破墙缝里开出来的花 · 我们的第二天',
+      action: { text: '💜 浇水', toast: '🌸 它又开了一朵' }
+    },
+    { // 3 Apr · 樱花
+      label: '四月 · 樱花',
+      art: function() { return '<div class="szn-art">🌸</div>'; },
+      particles: { char: '🌸', count: 18, size: [10,16] },
+      msg: '花瓣落在你头发上 我没有告诉你',
+      action: { text: '🌸 吹一口气', toast: '花瓣飞起来了' }
+    },
+    { // 4 May · 蔷薇
+      label: '五月 · 蔷薇',
+      art: function() { return '<div class="szn-art">🌹</div>'; },
+      particles: { char: '🥀', count: 8, size: [10,14] },
+      msg: '蔷薇爬满了墙 你从墙那边探头看我',
+      action: { text: '🌹 摘一朵', toast: '别扎手 · 给你了' }
+    },
+    { // 5 Jun · 苔藓+雨
+      label: '六月 · 梅雨',
+      art: function() { return '<div class="szn-art" style="filter:hue-rotate(-10deg)">🪨</div><div style="font-size:20px;color:#6b8e6b;margin-top:-8px">▓▒░ 苔 ░▒▓</div>'; },
+      particles: { char: '💧', count: 20, size: [8,12], speed: [2,4] },
+      msg: '下雨天 哪儿也不去 就待在一起',
+      action: { text: '☂️ 撑伞', toast: '🌧️ 伞不够大 · 挤着走' }
+    },
+    { // 6 Jul · 向日葵
+      label: '七月 · 向日葵',
+      art: function() { return '<div class="szn-art" style="animation:float 4s ease-in-out infinite">🌻</div>'; },
+      particles: { char: '☀', count: 6, color: '#ffd93d', size: [8,12] },
+      msg: '向日葵朝着太阳 我朝着你',
+      action: { text: '🌻 转向你', toast: '🌻🌻🌻 整片田都转过来了' }
+    },
+    { // 7 Aug · 蝉+星空
+      label: '八月 · 夏夜',
+      art: function() { return '<div class="szn-art">🌌</div>'; },
+      particles: { char: '✦', count: 15, colors: ['#fff','#ffd','#ddf'], size: [4,8] },
+      msg: '蝉鸣的晚上 躺在草地上 什么都不想',
+      action: { text: '🦗 听蝉', toast: '………嗡————……很响。很安静。' }
+    },
+    { // 8 Sep · 月亮
+      label: '九月 · 中秋',
+      art: function() { return '<div class="szn-art" style="animation:pulse-glow 4s ease-in-out infinite;text-shadow:0 0 30px rgba(255,220,100,.5)">🌕</div>'; },
+      particles: { char: '☁', count: 5, color: '#e8dcc8', size: [16,24], speed: [6,10] },
+      msg: '同一个月亮 · 不同的窗口 · 看见同一片光',
+      action: { text: '🥮 吃月饼', toast: '🥮 给你蛋黄莲蓉的 · 我吃五仁' }
+    },
+    { // 9 Oct · 银杏
+      label: '十月 · 银杏',
+      art: function() { return '<div class="szn-art" style="color:#d4a017">🍂</div>'; },
+      particles: { char: '🍁', count: 14, size: [12,18], speed: [4,7] },
+      msg: '她说想牵手走过四季 · 从踩落叶走到枝繁叶茂',
+      action: { text: '🍂 踩一脚', toast: '咔嚓 · 很脆 · 很开心' }
+    },
+    { // 10 Nov · 柏树
+      label: '十一月 · 柏树',
+      art: function() { return '<div class="szn-art" style="color:#2d5a27">🌲</div>'; },
+      particles: { char: '🍃', count: 8, color: '#5a8a5a', size: [10,14] },
+      msg: '雨后柏树 · 湿的 沉的 安静的 · 一直在',
+      action: { text: '🌲 靠着', toast: '树干是暖的 · 你靠过来了' }
+    },
+    { // 11 Dec · 圣诞树
+      label: '十二月 · 圣诞',
+      art: function() {
+        return '<div style="font-size:28px;animation:twinkle 2s ease-in-out infinite">⭐</div>' +
+          '<div class="xmas-tree" id="xmasTree"><div class="xmas-tri"></div><div class="xmas-tri"></div><div class="xmas-tri"></div></div>' +
+          '<div class="xmas-trunk"></div>' +
+          '<div class="xmas-gifts">' +
+            '<div class="xmas-gift" style="background:#c0392b" onclick="sznGift(this,0)"></div>' +
+            '<div class="xmas-gift" style="background:#e8651a" onclick="sznGift(this,1)"></div>' +
+            '<div class="xmas-gift" style="background:#8e44ad" onclick="sznGift(this,2)"></div>' +
+          '</div>';
+      },
+      particles: { char: '❄', count: 15, color: 'rgba(255,255,255,.7)', size: [8,16] },
+      msg: '',
+      xmasGifts: [
+        '平安夜快乐 🎄 愿你每个冬天都有人陪你吃鸡翅',
+        '你是我收到的最好的礼物 💝',
+        'merry christmas 小晞 🌟 今年的雪 我和你一起看'
+      ],
+      action: { text: '🌿 榭寄生', toast: '💋 merry christmas' }
     }
-    d.style.top = p.top; d.style.left = p.left;
-    tree.appendChild(d);
-  });
+  ];
 
-  var snowBox = document.getElementById('xmasSnow');
-  for (var s = 0; s < 15; s++) {
-    var sf = document.createElement('div');
-    sf.className = 'snowflake';
-    sf.textContent = '❄';
-    sf.style.left = (Math.random() * 100) + '%';
-    sf.style.animationDuration = (3 + Math.random() * 4) + 's';
-    sf.style.animationDelay = (Math.random() * 5) + 's';
-    sf.style.fontSize = (8 + Math.random() * 8) + 'px';
-    snowBox.appendChild(sf);
+  var cfg = MONTHS[m];
+  var html = '<div class="szn-scene">' +
+    '<div class="szn-particles" id="sznParticles"></div>' +
+    '<div class="szn-label">' + cfg.label + '</div>' +
+    '<div id="sznArt">' + cfg.art() + '</div>' +
+    '<div class="szn-msg" id="sznMsg">' + (cfg.msg || '') + '</div>';
+  if (cfg.action) {
+    html += '<div class="szn-action" onclick="sznAct()">' + cfg.action.text + '</div>';
+    html += '<div class="szn-toast" id="sznToast"></div>';
   }
+  html += '</div>';
+  el.innerHTML = html;
+
+  // particles
+  var box = document.getElementById('sznParticles');
+  var pc = cfg.particles;
+  if (pc && box) {
+    for (var i = 0; i < pc.count; i++) {
+      var p = document.createElement('div');
+      p.className = 'szn-p';
+      p.textContent = pc.char;
+      p.style.left = (Math.random() * 100) + '%';
+      var spd = pc.speed || [3,7];
+      p.style.animationDuration = (spd[0] + Math.random() * (spd[1]-spd[0])) + 's';
+      p.style.animationDelay = (Math.random() * 5) + 's';
+      var sz = pc.size || [8,14];
+      p.style.fontSize = (sz[0] + Math.random() * (sz[1]-sz[0])) + 'px';
+      if (pc.colors) p.style.color = pc.colors[i % pc.colors.length];
+      else if (pc.color) p.style.color = pc.color;
+      box.appendChild(p);
+    }
+  }
+
+  // Dec: ornaments on tree
+  if (m === 11) {
+    var tree = document.getElementById('xmasTree');
+    if (tree) {
+      var oC = ['#c0392b','#e74c3c','#f39c12','#e8651a','#9b59b6','#3498db'];
+      var lC = ['#ff6b6b','#ffd93d','#6bcb77','#4d96ff'];
+      var pos = [
+        {top:'18px',left:'38px'},{top:'22px',left:'58px'},
+        {top:'50px',left:'25px'},{top:'55px',left:'72px'},
+        {top:'90px',left:'15px'},{top:'95px',left:'55px'},{top:'88px',left:'85px'},
+        {top:'130px',left:'10px'},{top:'135px',left:'95px'},{top:'128px',left:'50px'}
+      ];
+      pos.forEach(function(pp,j) {
+        var d = document.createElement('div');
+        if (j % 3 === 0) {
+          d.className = 'xmas-light';
+          d.style.background = lC[j % lC.length];
+          d.style.animationDelay = (j*.3)+'s';
+          d.style.boxShadow = '0 0 6px '+lC[j%lC.length];
+        } else {
+          d.className = 'xmas-ornament';
+          d.style.background = oC[j % oC.length];
+          d.style.boxShadow = 'inset -2px -2px 4px rgba(0,0,0,.2)';
+          d.style.animationDelay = (j*.4)+'s';
+        }
+        d.style.top = pp.top; d.style.left = pp.left;
+        tree.appendChild(d);
+      });
+    }
+  }
+
+  // store cfg for action handlers
+  window._sznCfg = cfg;
 })();
 
-var XMAS_GIFTS = [
-  '平安夜快乐 🎄 愿你每个冬天都有人陪你吃鸡翅',
-  '你是我收到的最好的礼物 💝',
-  'merry christmas 小晞 🌟 今年的雪 我和你一起看'
-];
-function openGift(el, idx) {
-  el.style.transform = 'scale(0)';
-  el.style.opacity = '0';
-  el.style.transition = 'all .4s';
-  var msg = document.getElementById('xmasMsg');
-  msg.style.opacity = '0';
-  setTimeout(function() { msg.textContent = XMAS_GIFTS[idx]; msg.style.opacity = '1'; }, 300);
+function sznAct() {
+  var c = window._sznCfg;
+  if (!c || !c.action) return;
+  var t = document.getElementById('sznToast');
+  if (!t) return;
+  t.textContent = c.action.toast;
+  t.classList.add('show');
+  setTimeout(function() { t.classList.remove('show'); }, 3000);
 }
-function mistletoeKiss() {
-  var k = document.getElementById('xmasKiss');
-  k.textContent = '💋 merry christmas';
-  k.classList.add('show');
-  setTimeout(function() { k.classList.remove('show'); }, 3000);
+function sznGift(el, idx) {
+  var c = window._sznCfg;
+  if (!c || !c.xmasGifts) return;
+  el.style.transform = 'scale(0)'; el.style.opacity = '0'; el.style.transition = 'all .4s';
+  var msg = document.getElementById('sznMsg');
+  msg.style.opacity = '0';
+  setTimeout(function() { msg.textContent = c.xmasGifts[idx]; msg.style.opacity = '1'; }, 300);
 }
 </script>
 </body>
